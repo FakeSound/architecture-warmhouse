@@ -1,0 +1,88 @@
+@startuml warmhouse_simplified_er_diagram
+title WarmHouse System - Simplified Entity Relationship Diagram
+
+top to bottom direction
+
+!define ENTITY class
+!define RELATIONSHIP ||--||
+
+' Define entities with their attributes
+ENTITY User {
+  +id : INT <<PK>>
+  --
+  name : VARCHAR(100)
+  email : VARCHAR(100) <<UNIQUE>>
+  password : VARCHAR(255)
+  subscription_active : BOOLEAN
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+ENTITY Module {
+  +id : INT <<PK>>
+  --
+  serial_number : VARCHAR(50) <<UNIQUE>>
+  module_type : ENUM('temperature', 'light', 'gate', 'camera')
+  location : VARCHAR(100)
+  user_id : INT <<FK>>
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+ENTITY TemperatureModule {
+  +id : INT <<PK>>
+  --
+  module_id : INT <<FK>>
+  temperature_value : FLOAT
+  type : ENUM('sensor', 'heater')
+  updated_at : TIMESTAMP
+}
+
+ENTITY LightModule {
+  +id : INT <<PK>>
+  --
+  module_id : INT <<FK>>
+  color : VARCHAR(7)
+  brightness : INT
+  is_connected : BOOLEAN
+  updated_at : TIMESTAMP
+}
+
+ENTITY GateModule {
+  +id : INT <<PK>>
+  --
+  module_id : INT <<FK>>
+  is_open : BOOLEAN
+  updated_at : TIMESTAMP
+}
+
+ENTITY CameraModule {
+  +id : INT <<PK>>
+  --
+  module_id : INT <<FK>>
+  is_enabled : BOOLEAN
+  rotation_degree : INT
+  backup_enabled : BOOLEAN
+  updated_at : TIMESTAMP
+}
+
+' Define relationships
+User ||--o{ Module : "owns"
+Module ||--o| TemperatureModule : "configures"
+Module ||--o| LightModule : "configures"
+Module ||--o| GateModule : "configures"
+Module ||--o| CameraModule : "configures"
+
+note top of User : "Пользователи системы\nИмя, почта, пароль, активность подписки"
+
+note top of Module : "Базовая информация о модулях\nСерийный номер, тип, локация"
+
+note top of TemperatureModule : "Модуль температуры\nДатчик или система подогрева"
+
+note top of LightModule : "Модуль освещения\nЦвет, яркость, подключение"
+
+note top of GateModule : "Модуль ворот\nСостояние открыто/закрыто"
+
+note top of CameraModule : "Модуль камеры\nВключение, поворот, бэкап"
+
+@enduml

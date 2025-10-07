@@ -1,0 +1,33 @@
+@startuml
+title WarmHouse Proxy Module Code Diagram
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+' Новый запрос -> проверка прав пользователя -> проксирование запроса к модулю -> получение ответа от модуля -> возврат ответа пользователю
+
+class ProxyModuleController {
+  +handleRequest(request: Request): Response
+}
+
+class AuthService {
+  +validate(user: User, action: string): boolean
+}
+
+class ProxyService {
+  +List<Module> modules
+  +proxyToModule(module: string, request: Request): Response
+}
+
+class Module {
+  +String name
+  +String base_url
+  +String bearer
+  +Response sendRequest(request: Request)
+}
+
+ProxyModuleController --> AuthService : uses
+ProxyModuleController --> ProxyService : uses
+
+@enduml

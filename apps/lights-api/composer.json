@@ -1,0 +1,7 @@
+{
+    "name": "warmhouse/lights-api",
+    "description": "Simple lights API for WarmHouse",
+    "require": {
+        "flightphp/core": "^3.0"
+    }
+}

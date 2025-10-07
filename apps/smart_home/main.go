@@ -11,6 +11,7 @@ import (
 
 	"smarthome/db"
 	"smarthome/handlers"
+	"smarthome/middleware"
 	"smarthome/services"
 
 	"github.com/gin-gonic/gin"
@@ -27,8 +28,12 @@ func main() {
 
 	log.Println("Connected to database successfully")
 
-	// Initialize temperature service
+	// Initialize service URLs
 	temperatureAPIURL := getEnv("TEMPERATURE_API_URL", "http://temperature-api:8081")
+	lightsAPIURL := getEnv("LIGHTS_API_URL", "http://lights-api:8082")
+	gatesAPIURL := getEnv("GATES_API_URL", "http://gates-api:8083")
+
+	// Initialize temperature service
 	temperatureService := services.NewTemperatureService(temperatureAPIURL)
 	log.Printf("Temperature service initialized with API URL: %s\n", temperatureAPIURL)
 
@@ -42,12 +47,21 @@ func main() {
 		})
 	})
 
-	// API routes
-	apiRoutes := router.Group("/api/v1")
+	// API routes WITHOUT authorization (sensors)
+	apiV1 := router.Group("/api/v1")
+	{
+		sensorHandler := handlers.NewSensorHandler(database, temperatureService)
+		sensorHandler.RegisterRoutes(apiV1)
+	}
 
-	// Register sensor routes
-	sensorHandler := handlers.NewSensorHandler(database, temperatureService)
-	sensorHandler.RegisterRoutes(apiRoutes)
+	// API routes WITH authorization (proxy to microservices)
+	apiV1Auth := router.Group("/api/v1")
+	apiV1Auth.Use(middleware.AuthMiddleware())
+	{
+		apiV1Auth.Any("/modules/:moduleId/lights/*proxyPath", handlers.NewProxy(lightsAPIURL))
+		apiV1Auth.Any("/modules/:moduleId/gates/*proxyPath", handlers.NewProxy(gatesAPIURL))
+		apiV1Auth.Any("/modules/:moduleId/temperature/*proxyPath", handlers.NewProxy(temperatureAPIURL))
+	}
 
 	// Start server
 	srv := &http.Server{
