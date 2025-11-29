@@ -24,9 +24,17 @@ ENTITY Module {
   serial_number : VARCHAR(50) <<UNIQUE>>
   module_type : ENUM('temperature', 'light', 'gate', 'camera')
   location : VARCHAR(100)
-  user_id : INT <<FK>>
   created_at : TIMESTAMP
   updated_at : TIMESTAMP
+}
+
+ENTITY UserModule {
+  +id : INT <<PK>>
+  --
+  user_id : INT <<FK>>
+  module_id : INT <<FK>>
+  role : ENUM('owner', 'shared')
+  created_at : TIMESTAMP
 }
 
 ENTITY TemperatureModule {
@@ -67,7 +75,8 @@ ENTITY CameraModule {
 }
 
 ' Define relationships
-User ||--o{ Module : "owns"
+User ||--o{ UserModule : "has access"
+Module ||--o{ UserModule : "shared with"
 Module ||--o| TemperatureModule : "configures"
 Module ||--o| LightModule : "configures"
 Module ||--o| GateModule : "configures"
@@ -76,6 +85,8 @@ Module ||--o| CameraModule : "configures"
 note top of User : "Пользователи системы\nИмя, почта, пароль, активность подписки"
 
 note top of Module : "Базовая информация о модулях\nСерийный номер, тип, локация"
+
+note top of UserModule : "Связь пользователей и модулей\nРоль: владелец или общий доступ"
 
 note top of TemperatureModule : "Модуль температуры\nДатчик или система подогрева"
 

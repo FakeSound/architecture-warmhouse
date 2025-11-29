@@ -11,7 +11,7 @@ servers:
     description: Development server
 
 paths:
-  /modules:
+  /v1/modules: # Почему нужно обозначать версию в пути, а не в сервере - см. https://swagger.io/docs/specification/api-host-and-base-path/ ?
     get:
       summary: Получить список модулей пользователя
       tags:
