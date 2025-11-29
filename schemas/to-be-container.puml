@@ -1,0 +1,41 @@
+@startuml
+title WarmHouse Container Diagram
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+Person(User, "User", "A user of the warm house system")
+System(WarmHouseSystem, "WarmHouse System", "System managing smart home functionalities")
+
+Container_Boundary(WarmHouseSystem, "WarmHouse System") {
+  Container(FrontEnd, "Frontend", "Vue", "User interface for managing devices and settings")
+
+  Container(CoreApi, "Core API", "Golang", "API gateway for all services and IAM functionality")
+  Container(Database, "Database", "PostgreSQL", "Stores user devices and settings")
+
+  Container(TemperatureApi, "Temperature Service", "Python/Flask", "Handles temperature data")
+  Container(LightsApi, "Lights Service", "PHP/Flight", "Handles lights data")
+  Container(GatesApi, "Gates Service", "Node.js/Express", "Handles gates data")
+  Container(CamerasApi, "Cameras Service", "TBD", "Handles cameras data")
+}
+
+System_Ext(TemperatureModules, "External temperature devices API")
+System_Ext(LightModules, "External light devices API")
+System_Ext(GatesModules, "External gates devices API")
+System_Ext(CamerasModules, "External cameras devices API")
+
+Rel(User, FrontEnd, "Uses the system")
+Rel(FrontEnd, CoreApi, "Sends requests to")
+
+Rel(CoreApi, Database, "Reads/Writes user data")
+Rel(CoreApi, TemperatureApi, "Routes temperature data")
+Rel(CoreApi, LightsApi, "Routes lights data")
+Rel(CoreApi, GatesApi, "Routes gates data")
+Rel(CoreApi, CamerasApi, "Routes cameras data")
+
+Rel(TemperatureApi, TemperatureModules, "Fetches data from connected devices")
+Rel(LightsApi, LightModules, "Fetches data from connected devices")
+Rel(GatesApi, GatesModules, "Fetches data from connected devices")
+Rel(CamerasApi, CamerasModules, "Fetches data from connected devices")
+@enduml

@@ -1,0 +1,42 @@
+@startuml
+title WarmHouse CoreAPI Component Diagram
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+Container_Boundary(WarmHouseSystem, "WarmHouse System") {
+  Container(CoreAPI, "CoreAPI", "Go", "Handles user interactions")
+  Container(Database, "Database", "PostgreSQL", "Stores user devices and settings")
+  Container(TemperatureApi, "Temperature Service", "Python/Flask", "Handles temperature data")
+  Container(LightsApi, "Lights Service", "PHP/Flight", "Handles lights data")
+  Container(GatesApi, "Gates Service", "Node.js/Express", "Handles gates data")
+  Container(CamerasApi, "Cameras Service", "TBD", "Handles cameras data")
+}
+
+Container(CoreAPI, "CoreAPI", "Go") {
+  Component(AuthController, "AuthController", "Handles authentication and authorization")
+  Component(AuthServiceLayer, "Auth Service Layer", "Business logic")
+
+  Component(ModulesController, "ModulesController", "Handles module-specific requests")
+  Component(ModulesServiceLayer, "Modules Service Layer", "Business logic for modules")
+
+  Component(ProxyModuleController, "ProxyModuleController", "Proxies requests to modules")
+
+  Component(RepositoryLayer, "Repository Layer", "Data access logic")
+}
+
+Rel(AuthController,AuthServiceLayer,"Calls business logic")
+Rel(AuthServiceLayer,RepositoryLayer,"Reads/Writes data")
+Rel(RepositoryLayer,Database,"Reads/Writes user data")
+
+Rel(ModulesController,ModulesServiceLayer,"Calls business logic")
+Rel(ModulesServiceLayer,RepositoryLayer,"Reads/Writes data")
+Rel(ModulesController,AuthServiceLayer,"Validates user requests")
+
+Rel(ProxyModuleController,AuthServiceLayer,"Validates user requests")
+Rel(ProxyModuleController,TemperatureApi,"Proxies requests to temperature service")
+Rel(ProxyModuleController,LightsApi,"Proxies requests to lights service")
+Rel(ProxyModuleController,GatesApi,"Proxies requests to gates service")
+Rel(ProxyModuleController,CamerasApi,"Proxies requests to cameras service")
+@enduml

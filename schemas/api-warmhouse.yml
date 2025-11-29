@@ -1,0 +1,445 @@
+openapi: 3.0.3
+info:
+  title: WarmHouse API
+  description: API для управления модулями умного дома
+  version: 1.0.0
+
+servers:
+  - url: https://api.warmhouse.ru/v1
+    description: Production server
+  - url: http://localhost:8080/v1
+    description: Development server
+
+paths:
+  /v1/modules: # Почему нужно обозначать версию в пути, а не в сервере - см. https://swagger.io/docs/specification/api-host-and-base-path/ ?
+    get:
+      summary: Получить список модулей пользователя
+      tags:
+        - Modules
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Список модулей
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Module'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+    post:
+      summary: Создать новый модуль
+      tags:
+        - Modules
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateModuleRequest'
+      responses:
+        '201':
+          description: Модуль создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Module'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /modules/{moduleId}:
+    get:
+      summary: Получить модуль по ID
+      tags:
+        - Modules
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ModuleId'
+      responses:
+        '200':
+          description: Информация о модуле
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Module'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+    put:
+      summary: Обновить модуль
+      tags:
+        - Modules
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ModuleId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateModuleRequest'
+      responses:
+        '200':
+          description: Модуль обновлен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Module'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+    delete:
+      summary: Удалить модуль
+      tags:
+        - Modules
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ModuleId'
+      responses:
+        '204':
+          description: Модуль удален
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /modules/{moduleId}/gates/toggle:
+    post:
+      summary: Открыть/закрыть ворота
+      tags:
+        - Gates
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ModuleId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                is_open:
+                  type: boolean
+                  description: true - открыть, false - закрыть
+              required:
+                - is_open
+      responses:
+        '200':
+          description: Статус ворот изменен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GateStatus'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /modules/{moduleId}/gates/status:
+    get:
+      summary: Получить статус ворот
+      tags:
+        - Gates
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ModuleId'
+      responses:
+        '200':
+          description: Статус ворот
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GateStatus'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /modules/{moduleId}/lights/status:
+    get:
+      summary: Получить статус освещения
+      tags:
+        - Lights
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ModuleId'
+      responses:
+        '200':
+          description: Статус освещения
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LightStatus'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /modules/{moduleId}/lights/toggle:
+    post:
+      summary: Включить/выключить освещение
+      tags:
+        - Lights
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ModuleId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                is_connected:
+                  type: boolean
+                  description: true - включить, false - выключить
+              required:
+                - is_connected
+      responses:
+        '200':
+          description: Статус освещения изменен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LightStatus'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /modules/{moduleId}/lights/brightness:
+    put:
+      summary: Установить яркость освещения
+      tags:
+        - Lights
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ModuleId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                brightness:
+                  type: integer
+                  minimum: 0
+                  maximum: 100
+                  description: Яркость в процентах (0-100)
+              required:
+                - brightness
+      responses:
+        '200':
+          description: Яркость установлена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LightStatus'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /modules/{moduleId}/lights/color:
+    put:
+      summary: Установить цвет освещения
+      tags:
+        - Lights
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ModuleId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                color:
+                  type: string
+                  pattern: '^#[0-9A-Fa-f]{6}$'
+                  description: Цвет в формате HEX (#RRGGBB)
+                  example: "#FF0000"
+              required:
+                - color
+      responses:
+        '200':
+          description: Цвет установлен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LightStatus'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    ModuleId:
+      name: moduleId
+      in: path
+      required: true
+      schema:
+        type: integer
+      description: ID модуля
+
+  schemas:
+    Module:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Уникальный идентификатор модуля
+        serial_number:
+          type: string
+          description: Серийный номер модуля
+        module_type:
+          type: string
+          enum: [temperature, light, gate, camera]
+          description: Тип модуля
+        location:
+          type: string
+          description: Местоположение модуля
+        user_id:
+          type: integer
+          description: ID пользователя-владельца
+        created_at:
+          type: string
+          format: date-time
+          description: Время создания
+        updated_at:
+          type: string
+          format: date-time
+          description: Время последнего обновления
+
+    CreateModuleRequest:
+      type: object
+      required:
+        - serial_number
+        - module_type
+        - location
+      properties:
+        serial_number:
+          type: string
+          description: Серийный номер модуля
+        module_type:
+          type: string
+          enum: [temperature, light, gate, camera]
+          description: Тип модуля
+        location:
+          type: string
+          description: Местоположение модуля
+
+    UpdateModuleRequest:
+      type: object
+      properties:
+        location:
+          type: string
+          description: Местоположение модуля
+
+    GateStatus:
+      type: object
+      properties:
+        module_id:
+          type: integer
+          description: ID модуля
+        is_open:
+          type: boolean
+          description: Статус ворот (открыты/закрыты)
+        updated_at:
+          type: string
+          format: date-time
+          description: Время последнего обновления
+
+    LightStatus:
+      type: object
+      properties:
+        module_id:
+          type: integer
+          description: ID модуля
+        color:
+          type: string
+          description: Цвет в формате HEX
+          example: "#FFFFFF"
+        brightness:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: Яркость в процентах
+        is_connected:
+          type: boolean
+          description: Статус подключения (включен/выключен)
+        updated_at:
+          type: string
+          format: date-time
+          description: Время последнего обновления
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Описание ошибки
+        code:
+          type: string
+          description: Код ошибки
+
+  responses:
+    BadRequest:
+      description: Неверный запрос
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    Unauthorized:
+      description: Не авторизован
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    NotFound:
+      description: Ресурс не найден
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

@@ -1,0 +1,18 @@
+@startuml
+title WarmHouse Context Diagram
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+Person(user, "User", "Пользователь")
+System(WarmHouseSystem, "WarmHouse System", "Система управления умным домом")
+
+System_Ext(api, "Smart Home API", "Внешний API умных устройств")
+System_Ext(payment, "Payment Gateway", "Платежный шлюз для обработки оплат")
+
+Rel(user, WarmHouseSystem, "Управляет умным домом")
+Rel(WarmHouseSystem, api, "Взаимодействует с умными устройствами")
+Rel(WarmHouseSystem, payment, "Обрабатывает платежи через шлюз")
+
+@enduml
